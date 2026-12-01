@@ -1,15 +1,28 @@
 
 <?php
 
-$config = require __DIR__ . '/db.local.php';
-
-$host = "localhost";
-$port = "5432";
-$dbname = "kost_ralajaz";
-$user = "postgres";
-$password = $config['password'];
-
 try {
+    $databaseUrl = getenv('DATABASE_URL');
+
+    if ($databaseUrl) {
+        $url = parse_url($databaseUrl);
+
+        $host = $url['host'];
+        $port = $url['port'] ?? 5432;
+        $dbname = ltrim($url['path'], '/');
+        $user = rawurldecode($url['user']);
+        $password = rawurldecode($url['pass']);
+
+    } else {
+        $config = require __DIR__ . '/db.local.php';
+
+        $host = "localhost";
+        $port = "5432";
+        $dbname = "kost_ralajaz";
+        $user = "postgres";
+        $password = $config['password'];
+    }
+
     $conn = new PDO(
         "pgsql:host=$host;port=$port;dbname=$dbname",
         $user,
@@ -21,12 +34,8 @@ try {
         PDO::ERRMODE_EXCEPTION
     );
 
-    $conn->setAttribute(
-        PDO::ATTR_DEFAULT_FETCH_MODE,
-        PDO::FETCH_ASSOC
-    );
-
 } catch (PDOException $e) {
-    die("Koneksi database gagal: " . $e->getMessage());
+    error_log($e->getMessage());
+    die("Koneksi database gagal.");
 }
-
+?>

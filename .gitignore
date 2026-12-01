@@ -2,3 +2,8 @@ db.local.php
 .env
 .env.*
 *.zip
+
+db.local.php
+.env
+*.backup
+
