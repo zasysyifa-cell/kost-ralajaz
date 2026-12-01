@@ -80,6 +80,9 @@ render_head('Data Kamar', 'kamar');
                             <td>
                                 <div class="table-actions">
                                     <a href="edit_kamar.php?id=<?= e($row['kamarid']) ?>" class="btn btn-outline btn-sm">Edit</a>
+                                    <a href="hapus_kamar.php?id=<?= e($row['kamarid']) ?>"
+                                       class="btn btn-danger-ghost btn-sm"
+                                       onclick="return confirm('Yakin ingin menghapus data kamar ini?');">Hapus</a>
                                 </div>
                             </td>
                         </tr>
