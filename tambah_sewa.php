@@ -76,6 +76,11 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                 throw new Exception("Nama, nomor HP, dan nomor KTP wajib diisi.");
             }
 
+            $error_hp = validasi_no_hp($no_hp);
+            if ($error_hp !== null) {
+                throw new Exception($error_hp);
+            }
+
             try {
                 $insert_penghuni = $conn->prepare("
                     INSERT INTO Penghuni (Nama, No_HP, KTP)
@@ -203,7 +208,8 @@ render_head('Tambah Penyewaan', 'sewa');
             <div class="form-grid">
                 <div class="form-group">
                     <label class="form-label" for="no_hp">Nomor HP</label>
-                    <input type="text" id="no_hp" name="no_hp" class="form-control" placeholder="08xxxxxxxxxx" value="<?= e($_POST['no_hp'] ?? '') ?>">
+                    <input id="no_hp" name="no_hp" class="form-control" placeholder="08xxxxxxxxxx" <?= render_no_hp_attrs($_POST['no_hp'] ?? '') ?>>
+                    <span class="form-hint">10–13 digit angka diawali 08 (contoh: 081234567890).</span>
                 </div>
 
                 <div class="form-group">

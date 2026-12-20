@@ -10,6 +10,35 @@ function format_rupiah($amount): string
     return 'Rp ' . number_format((float) $amount, 0, ',', '.');
 }
 
+function validasi_no_hp(string $no_hp): ?string
+{
+    if ($no_hp === '') {
+        return 'Nomor HP wajib diisi.';
+    }
+    if (!preg_match('/^[0-9]+$/', $no_hp)) {
+        return 'Nomor HP hanya boleh berisi angka.';
+    }
+    $panjang = strlen($no_hp);
+    if ($panjang < 10 || $panjang > 13) {
+        return 'Nomor HP harus terdiri dari 10 sampai 13 digit angka.';
+    }
+    if (!preg_match('/^08(?:1[1-9]|2[1-3]|3[1-38]|5[1-35-9]|7[7-9]|8[1-9]|9[5-9])[0-9]{6,9}$/', $no_hp)) {
+        return 'Format nomor HP tidak valid. Gunakan nomor seluler Indonesia yang valid (contoh: 081234567890).';
+    }
+    if (preg_match('/(\d)\1{6,}/', $no_hp)) {
+        return 'Nomor HP tidak valid karena terlalu banyak angka yang sama berulang.';
+    }
+
+    return null;
+}
+
+function render_no_hp_attrs(string $value = ''): string
+{
+    $pattern = '08(1[1-9]|2[1-3]|3[1-38]|5[1-35-9]|7[7-9]|8[1-9]|9[5-9])[0-9]{6,9}';
+    $title = 'Nomor HP Indonesia valid: 10–13 digit angka diawali prefix 08xx yang valid (contoh: 081234567890)';
+    return 'type="tel" inputmode="numeric" minlength="10" maxlength="13" pattern="' . e($pattern) . '" title="' . e($title) . '" data-no-hp value="' . e($value) . '"';
+}
+
 function svg_icon(string $name): string
 {
     $icons = [
@@ -160,6 +189,33 @@ function render_foot(): void
                 row.style.display = text.indexOf(q) !== -1 ? '' : 'none';
             });
         });
+    });
+
+    var noHpInputs = document.querySelectorAll('input[data-no-hp]');
+    var noHpRegex = /^08(?:1[1-9]|2[1-3]|3[1-38]|5[1-35-9]|7[7-9]|8[1-9]|9[5-9])[0-9]{6,9}$/;
+    var noHpRepeatRegex = /(\d)\1{6,}/;
+
+    noHpInputs.forEach(function (input) {
+        function validateNoHp() {
+            var clean = input.value.replace(/\D/g, '').slice(0, 13);
+            if (input.value !== clean) {
+                input.value = clean;
+            }
+            if (clean === '') {
+                input.setCustomValidity('');
+                return;
+            }
+            if (clean.length < 10 || !noHpRegex.test(clean)) {
+                input.setCustomValidity('Gunakan nomor HP Indonesia yang valid (10–13 digit, contoh: 081234567890).');
+            } else if (noHpRepeatRegex.test(clean)) {
+                input.setCustomValidity('Nomor HP tidak valid karena terlalu banyak angka yang sama berulang.');
+            } else {
+                input.setCustomValidity('');
+            }
+        }
+
+        input.addEventListener('input', validateNoHp);
+        input.addEventListener('blur', validateNoHp);
     });
 })();
 </script>

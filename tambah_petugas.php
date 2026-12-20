@@ -5,20 +5,27 @@ require_once 'includes/layout.php';
 $pesan = "";
 
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
-    $nama = trim($_POST["nama_petugas"]);
-    $no_hp = trim($_POST["no_hp"]);
+    $nama = trim($_POST["nama_petugas"] ?? '');
+    $no_hp = trim($_POST["no_hp"] ?? '');
 
-    if ($nama == "" || $no_hp == "") {
-        $pesan = "Nama dan nomor HP harus diisi.";
+    $error_hp = validasi_no_hp($no_hp);
+    if ($nama === '') {
+        $pesan = "Nama petugas harus diisi.";
+    } elseif ($error_hp !== null) {
+        $pesan = $error_hp;
     } else {
-        $insert = $conn->prepare("
-            INSERT INTO Petugas (Nama_Petugas, No_HP, Status_Petugas)
-            VALUES (?, ?, 'Aktif')
-        ");
-        $insert->execute([$nama, $no_hp]);
+        try {
+            $insert = $conn->prepare("
+                INSERT INTO Petugas (Nama_Petugas, No_HP, Status_Petugas)
+                VALUES (?, ?, 'Aktif')
+            ");
+            $insert->execute([$nama, $no_hp]);
 
-        header("Location: kebersihan.php");
-        exit;
+            header("Location: kebersihan.php");
+            exit;
+        } catch (PDOException $e) {
+            $pesan = "Gagal menambahkan petugas: " . $e->getMessage();
+        }
     }
 }
 
@@ -46,12 +53,13 @@ render_head('Tambah Petugas', 'petugas');
     <form method="POST">
         <div class="form-group">
             <label class="form-label" for="nama_petugas">Nama Petugas</label>
-            <input type="text" id="nama_petugas" name="nama_petugas" class="form-control" placeholder="Masukkan nama petugas" required>
+            <input type="text" id="nama_petugas" name="nama_petugas" class="form-control" placeholder="Masukkan nama petugas" value="<?= e($_POST['nama_petugas'] ?? '') ?>" required>
         </div>
 
         <div class="form-group">
             <label class="form-label" for="no_hp">Nomor HP</label>
-            <input type="text" id="no_hp" name="no_hp" class="form-control" placeholder="08xxxxxxxxxx" required>
+            <input id="no_hp" name="no_hp" class="form-control" placeholder="08xxxxxxxxxx" <?= render_no_hp_attrs($_POST['no_hp'] ?? '') ?> required>
+            <span class="form-hint">10–13 digit angka diawali 08 (contoh: 081234567890).</span>
         </div>
 
         <div class="form-actions">
